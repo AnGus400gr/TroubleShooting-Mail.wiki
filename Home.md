@@ -1,6 +1,6 @@
 # Troubleshooting Mail : Situation 1
 
-- Auteur(s) :  Dubois Augustin
+- Auteur :  Dubois Augustin
 - Date : 14/01/26
 
 ## 1. Bug Report
