@@ -36,33 +36,37 @@ Récupération d'information sur le nom de domaine du serveur mail via la comman
 
 On remarque qu'il n'y a pas de problème à ce niveau.
 
+* Serveur Mail
+
+Vérification des ports écoutés par le serveur mail via la commande "netstat -nltp"
+
+<img width="967" height="217" alt="Capture d&#39;écran 2026-01-14 192940" src="https://github.com/user-attachments/assets/ff48ff2f-68e1-4b40-bdd5-c37bef7e0675" />
+
+On remarque que le serveur écoute bien sur les ports 25, 110 et 143.
+
 Récupération d'information sur la configuration du serveur Postfix via la commande "postconf"
 
 <img width="682" height="133" alt="Capture d&#39;écran 2026-01-14 201036" src="https://github.com/user-attachments/assets/2936590f-20f5-4619-8c3b-14487a0870e0" />
 
-On remarque ici une erreur à la suite de la commande "postconf mynetworks", l'adresse du réseau est 182.168.0.0/24 or l'adress de notre réseau est 192.168.0.0/24
+On remarque ici une erreur à la suite de la commande "postconf mynetworks", l'adresse du réseau est 182.168.0.0/24 or l'adresse de notre réseau est 192.168.0.0/24
 
 ## 3. Identification et description du problème 
 
 Faisons une synthèse des étapes de l'analyse et leurs conclusions : 
 
+* Sur la machine utilisateur
+1. Le directeur arrive a joindre le serveur mail
 
+* Sur le serveur mail
+1. Le serveur écoute sur les bons ports
+1. la configuration postfix est erronée, l'adresse réseau est mal renseigné
+
+Le problème est donc dans le dossier main.cf du serveur mail où l'adresse réseau est fausse
+
+<img width="690" height="447" alt="Capture d&#39;écran 2026-01-14 193559" src="https://github.com/user-attachments/assets/a4826eb9-031a-4699-8221-bde0daf6724a" />
 
 ## 4. Proposition de solution 
 
+Corriger le fichier config main.cf du résolveur.
 
-Le problème peut se solutionner rapidement en remplaçant cette adresse par celle du résolveur (192.168.0.2) et en redémarrant le serveur.  
-
-Pour vérifier que le bug est bien corrigé, il suffit de reproduire le ping qui mettait le problème en évidence : 
-```
-root@direction:/# ping www.google.com
-PING www.google.com (142.251.39.132) 56(84) bytes of data.
-64 bytes from 142.251.39.132: icmp_seq=1 ttl=127 time=18.3 ms
-64 bytes from 142.251.39.132: icmp_seq=2 ttl=127 time=28.4 ms
-^C
---- www.google.com ping statistics ---
-3 packets transmitted, 2 received, 33.3333% packet loss, time 2001ms
-rtt min/avg/max/mdev = 18.287/23.332/28.377/5.045 ms
-
-``` 
-On peut cette fois constater que l'adresse `www.google.com` est bien résolue en IP, et le ping passe.  Les utilisateurs vont pouvoir à nouveau naviguer sur Internet.  
+<img width="795" height="447" alt="Capture d&#39;écran 2026-01-14 204249" src="https://github.com/user-attachments/assets/1e1c8b8e-db11-41d5-88c1-81e26a24beea" />
